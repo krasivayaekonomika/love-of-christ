@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>КРЕСТ: шпаргалка</title>
+  <style>
+    :root {
+      --bg: #f4f6f3;
+      --paper: #fffdf8;
+      --ink: #1e241f;
+      --muted: #6b756f;
+      --line: #cfd7cd;
+      --header: #d9ddd5;
+      --accent: #216e4e;
+      --accent-soft: #e7f1ec;
+      --warn: #9a5a15;
+      --shadow: 0 18px 45px rgba(31, 41, 35, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 253, 248, .92);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .legend {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .legend-item {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 6px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .stage {
+      padding: 14px;
+      overflow: auto;
+    }
+
+    .map {
+      min-width: 1120px;
+      max-width: 1480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1.05fr;
+      grid-auto-rows: minmax(132px, auto);
+      gap: 0;
+      border: 2px solid #222;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .block {
+      border-right: 2px solid #222;
+      border-bottom: 2px solid #222;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .block:nth-child(3n) { border-right: 0; }
+    .block:nth-last-child(-n + 3) { border-bottom: 0; }
+
+    .block-header {
+      background: var(--header);
+      border-bottom: 1px solid #aeb6ae;
+      padding: 7px 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .rows {
+      display: grid;
+      grid-template-columns: minmax(130px, .8fr) auto minmax(104px, .62fr);
+      align-items: stretch;
+    }
+
+    .row {
+      display: contents;
+    }
+
+    .cell {
+      min-height: 33px;
+      padding: 6px 7px;
+      border-bottom: 1px solid #e1e5df;
+      font-size: 13px;
+      line-height: 1.22;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .row:last-child .cell {
+      border-bottom: 0;
+    }
+
+    .term {
+      color: #4f5b53;
+      background: #fbfcfa;
+      border-right: 1px solid #e1e5df;
+      font-weight: 600;
+    }
+
+    .actions {
+      gap: 5px;
+      justify-content: center;
+      border-right: 1px solid #e1e5df;
+      background: #fff;
+    }
+
+    .refs {
+      justify-content: flex-end;
+      text-align: right;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .icon-button {
+      width: 28px;
+      height: 26px;
+      border: 1px solid #ccd4ca;
+      border-radius: 5px;
+      background: #fff;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      transition: background .12s ease, border-color .12s ease, transform .12s ease;
+    }
+
+    .icon-button:hover,
+    .icon-button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .note {
+      margin-top: auto;
+      padding: 6px 8px;
+      border-top: 1px solid #e1e5df;
+      color: #7a847d;
+      font-size: 11px;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    .drawer {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      z-index: 30;
+      max-height: min(44vh, 420px);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      border: 1px solid #b9c3b8;
+      background: #fffdf8;
+      box-shadow: 0 22px 55px rgba(21, 32, 25, .24);
+      border-radius: 8px;
+      transform: translateY(calc(100% + 28px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform .18s ease, opacity .18s ease;
+    }
+
+    .drawer.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+      padding: 13px 15px 10px;
+      border-bottom: 1px solid var(--line);
+      background: #f8faf6;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .drawer-title {
+      min-width: 0;
+    }
+
+    .drawer-title strong {
+      display: block;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .drawer-title span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .close {
+      width: 34px;
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .drawer-body {
+      overflow: auto;
+      padding: 14px 18px 18px;
+      line-height: 1.48;
+      font-size: 15px;
+      white-space: pre-wrap;
+    }
+
+    .drawer-body.scripture {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .brand {
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .legend {
+        justify-content: flex-start;
+      }
+
+      .stage {
+        padding: 10px;
+      }
+
+      .map {
+        min-width: 980px;
+      }
+
+      .drawer {
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        max-height: 54vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>КРЕСТ</h1>
+        <span>шпаргалка местописаний и тезисов</span>
+      </div>
+      <div class="legend" aria-label="Легенда">
+        <span class="legend-item">📖 тезисы</span>
+        <span class="legend-item">✍ местописание</span>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="Карта изучения">
+      <div id="map" class="map"></div>
+    </section>
+  </main>
+
+  <aside id="drawer" class="drawer" aria-live="polite" aria-label="Подвал с материалом">
+    <div class="drawer-head">
+      <div class="drawer-title">
+        <strong id="drawerTitle"></strong>
+        <span id="drawerMeta"></span>
+      </div>
+      <button class="close" type="button" aria-label="Закрыть" onclick="closeDrawer()">×</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <script>
+    const blocks = [
+      {
+        id: "essence",
+        title: "(0) сущность Человека и Бога",
+        note: "Бог триедин. Естественная среда человека - Слово Божье.",
+        rows: [
+          {
+            term: "слово",
+            refs: "Ин 1:1",
+            thesis: "Бог = Слово. Отец-Творец: голова, мысли. Бог вездесущий, всеведущий, всемогущий. В начале Бог сотворил все Своим словом, и это показывает Его сущность.",
+            scripture: "Ин 1:1\nВ начале было Слово, и Слово было у Бога, и Слово было Бог."
+          },
+          {
+            term: "дух",
+            refs: "Ин 6:63 | Ин 4:24",
+            thesis: "Слово есть Дух. Когда мы слышим и верим Слово Божье, оно проникает в сердце и животворит душу. Оно несет жизнь, любовь, истину, благость, спокойствие и мир.",
+            scripture: "Ин 6:63\nДух животворит; плоть не пользует нимало. Слова, которые говорю Я вам, суть дух и жизнь.\n\nИн 4:24\nБог есть дух, и поклоняющиеся Ему должны поклоняться в духе и истине."
+          },
+          {
+            term: "плоть",
+            refs: "Ин 1:14",
+            thesis: "Слово стало плотью. Иисус Христос - Слово Бога во плоти, образ Божий на земле. Через Сына мы видим действия Бога.",
+            scripture: "Ин 1:14\nИ Слово стало плотию, и обитало с нами, полное благодати и истины; и мы видели славу Его, славу, как Единородного от Отца."
+          }
+        ]
+      },
+      {
+        id: "creation",
+        title: "(1) принцип сотворения",
+        note: "Неразрывная связь Бога и человека.",
+        rows: [
+          {
+            term: "образ Божий",
+            refs: "Быт 1:27",
+            thesis: "Человек создан в образе Божьем: с Божьим мышлением, Божьими целями и способностью выражать мысли и сердце словом.",
+            scripture: "Быт 1:27\nИ сотворил Бог человека по образу Своему, по образу Божию сотворил его; мужчину и женщину сотворил их."
+          },
+          {
+            term: "благословения",
+            refs: "Быт 1:28 | Мф 6:33",
+            thesis: "Бог благословляет Божий образ. Благословение - это то, что прилагается, когда человек ищет Божье Царство и Божью волю.",
+            scripture: "Быт 1:28\nИ благословил их Бог, и сказал им Бог: плодитесь и размножайтесь, и наполняйте землю...\n\nМф 6:33\nИщите же прежде Царства Божия и правды Его, и это все приложится вам."
+          },
+          {
+            term: "завет",
+            refs: "Быт 2:16-17",
+            thesis: "Завет - договор между Богом и человеком. Человек должен держаться Божьего слова при любых обстоятельствах.",
+            scripture: "Быт 2:16-17\nИ заповедал Господь Бог человеку, говоря: от всякого дерева в саду ты будешь есть, а от дерева познания добра и зла не ешь от него..."
+          }
+        ]
+      },
+      {
+        id: "person",
+        title: "(1.2) духовная личность",
+        note: "Человек триедин, как и Бог.",
+        rows: [
+          {
+            term: "дух",
+            refs: "",
+            thesis: "Дух связан со Словом, мышлением, направлением и Божьим видением.",
+            scripture: ""
+          },
+          {
+            term: "душа",
+            refs: "Быт 2:7",
+            thesis: "Человек стал душою живою, когда Бог вдунул дыхание жизни. Душа выражает сердце, чувства и эмоции.",
+            scripture: "Быт 2:7\nИ создал Господь Бог человека из праха земного, и вдунул в лице его дыхание жизни, и стал человек душею живою."
+          },
+          {
+            term: "тело",
+            refs: "",
+            thesis: "Тело - действия. Гармония появляется, когда Слово Божье, сердце и поступки соединены.",
+            scripture: ""
+          }
+        ]
+      },
+      {
+        id: "root",
+        title: "(2) коренная проблема",
+        note: "Пропасть между Богом и человеком.",
+        rows: [
+          {
+            term: "уход от Бога",
+            refs: "Быт 3:1-6",
+            thesis: "Первая атака духа лжи направлена на Божье Слово. Когда человек поверил другому слову, он ушел от Бога.",
+            scripture: "Быт 3:1-6\nЗмей поставил под сомнение Божье слово, и человек поверил лжи вместо Бога."
+          },
+          {
+            term: "грех",
+            refs: "Рим 3:23 | Быт 3:10",
+            thesis: "Грех - не только плохой поступок, а жизнь без Бога и неверие Божьему слову. Через поколения этот образ мышления передается дальше.",
+            scripture: "Рим 3:23\nПотому что все согрешили и лишены славы Божией.\n\nБыт 3:10\nИ сказал: голос Твой я услышал в раю, и убоялся..."
+          },
+          {
+            term: "власть Дьявола",
+            refs: "Ин 8:44 | Еф 2:1",
+            thesis: "Ложь может выглядеть безобидно и даже похожей на истину. Но если человек наполняется ложью, он оказывается под властью тьмы.",
+            scripture: "Ин 8:44\nВаш отец диавол; и вы хотите исполнять похоти отца вашего...\n\nЕф 2:1\nИ вас, мертвых по преступлениям и грехам вашим..."
+          }
+        ]
+      },
+      {
+        id: "jesus-answer",
+        title: "(6.1) решение от Иисуса",
+        note: "Иисус исполнил путь Спасителя.",
+        rows: [
+          {
+            term: "обетование",
+            refs: "Быт 3:15 | Ис 7:14",
+            thesis: "Бог сразу дал обещание о Спасителе. Спаситель должен прийти во плоти, без греха, не от семени Адама.",
+            scripture: "Быт 3:15\nИ вражду положу между тобою и между женою...\n\nИс 7:14\nСе, Дева во чреве приимет и родит Сына..."
+          },
+          {
+            term: "исполнение",
+            refs: "Мф 1:21-23 | Ин 19:30",
+            thesis: "Иисус исполнил пророчества. На кресте Он сказал: совершилось.",
+            scripture: "Мф 1:21-23\nРодит же Сына, и наречешь Ему имя Иисус, ибо Он спасет людей Своих от грехов их...\n\nИн 19:30\nКогда же Иисус вкусил уксуса, сказал: совершилось!"
+          },
+          {
+            term: "принятие верой",
+            refs: "Ин 1:12 | Рим 10:13",
+            thesis: "Спасение принимается верой. Человек открывает сердце Христу и принимает Его Господом и Спасителем.",
+            scripture: "Ин 1:12\nА тем, которые приняли Его, верующим во имя Его, дал власть быть чадами Божиими.\n\nРим 10:13\nИбо всякий, кто призовет имя Господне, спасется."
+          }
+        ]
+      },
+      {
+        id: "only-way",
+        title: "(6) Иисус - единственный путь",
+        note: "Истинный пророк, священник и царь.",
+        rows: [
+          {
+            term: "пророк",
+            refs: "Ин 14:6",
+            thesis: "Иисус открыл путь к Богу. Он не просто учит о пути, Он Сам есть путь.",
+            scripture: "Ин 14:6\nИисус сказал ему: Я есмь путь и истина и жизнь; никто не приходит к Отцу, как только через Меня."
+          },
+          {
+            term: "священник",
+            refs: "Рим 8:2",
+            thesis: "Иисус решил проблему греха и смерти. Он взял грех человека на Себя.",
+            scripture: "Рим 8:2\nПотому что закон духа жизни во Христе Иисусе освободил меня от закона греха и смерти."
+          },
+          {
+            term: "царь",
+            refs: "1 Ин 3:8",
+            thesis: "Иисус разрушил дела дьявола и освободил человека от власти сатаны.",
+            scripture: "1 Ин 3:8\nДля сего-то и явился Сын Божий, чтобы разрушить дела диавола."
+          }
+        ]
+      },
+      {
+        id: "world",
+        title: "(3) состояния мира - ложные пути к Богу",
+        note: "Сатана предлагает заменители истинного пути.",
+        rows: [
+          {
+            term: "религия",
+            refs: "Деян 4:12",
+            thesis: "Религия говорит, что человек должен заслужить спасение обрядами, правилами и делами. Но спасение дается даром через Христа.",
+            scripture: "Деян 4:12\nИбо нет другого имени под небом, данного человекам, которым надлежало бы нам спастись."
+          },
+          {
+            term: "добрые дела",
+            refs: "Ис 64:6",
+            thesis: "Добрыми делами невозможно получить спасение. Они могут быть полезны людям, но не решают коренную духовную проблему.",
+            scripture: "Ис 64:6\nВсе мы сделались - как нечистый, и вся праведность наша - как запачканная одежда..."
+          },
+          {
+            term: "философия",
+            refs: "Кол 2:8",
+            thesis: "Человеческие идеи без Христа могут выглядеть мудро, но не возвращают человека к Богу.",
+            scripture: "Кол 2:8\nСмотрите, братия, чтобы кто не увлек вас философиею и пустым обольщением..."
+          }
+        ]
+      },
+      {
+        id: "effort",
+        title: "(5) усилия человека",
+        note: "Человек пытается найти выход своими силами.",
+        rows: [
+          {
+            term: "молитва принятия Бога",
+            refs: "",
+            thesis: "Любящий Бог! Я грешник. До этого момента я жил, как я хотел. Сейчас я открываю двери сердца и принимаю Иисуса своим Спасителем и Господом.",
+            scripture: ""
+          },
+          {
+            term: "довериться Богу",
+            refs: "",
+            thesis: "Довериться - сделать действие до полного чувства уверенности, опираясь на Божье слово.",
+            scripture: ""
+          },
+          {
+            term: "не своими делами",
+            refs: "Еф 2:8-9",
+            thesis: "Спасение не от дел, чтобы никто не хвалился. Это Божий дар.",
+            scripture: "Еф 2:8-9\nИбо благодатью вы спасены через веру, и сие не от вас, Божий дар: не от дел, чтобы никто не хвалился."
+          }
+        ]
+      },
+      {
+        id: "unbeliever",
+        title: "(4) состояния неверующего",
+        note: "Последствия жизни без Бога.",
+        rows: [
+          {
+            term: "духовные проблемы",
+            refs: "Ин 8:44 | Еф 2:1",
+            thesis: "Без Бога человек остается под влиянием лжи и духовной смерти.",
+            scripture: "Еф 2:1\nИ вас, мертвых по преступлениям и грехам вашим..."
+          },
+          {
+            term: "физические проблемы",
+            refs: "",
+            thesis: "Конфликты, страхи, зависимости, бегство от реальности, разрушение отношений и психосоматика становятся плодами жизни без источника.",
+            scripture: ""
+          },
+          {
+            term: "проблемы потомков",
+            refs: "",
+            thesis: "Греховное мышление и духовные проблемы передаются из поколения в поколение, если корень не решен во Христе.",
+            scripture: ""
+          }
+        ]
+      },
+      {
+        id: "believer",
+        title: "(7) благословения верующего",
+        note: "Новый статус и новая жизнь во Христе.",
+        rows: [
+          {
+            term: "чадо Божье",
+            refs: "Ин 1:12",
+            thesis: "Меняется духовный статус и мышление. Человек возвращается в образ Божий.",
+            scripture: "Ин 1:12\nА тем, которые приняли Его, верующим во имя Его, дал власть быть чадами Божиими."
+          },
+          {
+            term: "рук-во Духа",
+            refs: "1 Кор 3:16",
+            thesis: "Дух Святой учит, помогает и направляет верующего.",
+            scripture: "1 Кор 3:16\nРазве не знаете, что вы храм Божий, и Дух Божий живет в вас?"
+          },
+          {
+            term: "ответ на молитвы",
+            refs: "Ин 14:13-14",
+            thesis: "Молитва - способ отношений с Богом и механизм, через который Слово становится практикой.",
+            scripture: "Ин 14:13-14\nИ если чего попросите у Отца во имя Мое, то сделаю..."
+          },
+          {
+            term: "власть над тьмой",
+            refs: "Лк 10:19",
+            thesis: "Когда молимся именем Иисуса, силы тьмы отступают. У верующего есть власть разрушать дела дьявола.",
+            scripture: "Лк 10:19\nСе, даю вам власть наступать на змей и скорпионов и на всю силу вражью, и ничто не повредит вам."
+          },
+          {
+            term: "небесное гр-во",
+            refs: "Флп 3:20",
+            thesis: "Верующему дарована вечная жизнь; его жительство на небесах.",
+            scripture: "Флп 3:20\nНаше же жительство - на небесах, откуда мы ожидаем и Спасителя, Господа нашего Иисуса Христа."
+          }
+        ]
+      },
+      {
+        id: "assurance",
+        title: "(8) 5 уверенностей",
+        note: "Жить без страха, осуждения, усталости, переживаний и поражения.",
+        rows: [
+          {
+            term: "спасение",
+            refs: "1 Ин 5:10-13",
+            thesis: "Верующий в Сына Божия имеет жизнь вечную. Это уверенность, а не догадка.",
+            scripture: "1 Ин 5:11-13\nБог даровал нам жизнь вечную, и сия жизнь в Сыне Его... дабы вы знали, что вы, веруя в Сына Божия, имеете жизнь вечную."
+          },
+          {
+            term: "прощение грехов",
+            refs: "1 Ин 1:9",
+            thesis: "Можно жить без осуждения: Бог прощает и очищает.",
+            scripture: "1 Ин 1:9\nЕсли исповедуем грехи наши, то Он, будучи верен и праведен, простит нам грехи наши и очистит нас от всякой неправды."
+          },
+          {
+            term: "рук-во Духа",
+            refs: "Иер 33:1-3",
+            thesis: "Бог дает силу, направление и открывает то, чего человек сам не знает.",
+            scripture: "Иер 33:3\nВоззови ко Мне - и Я отвечу тебе, покажу тебе великое и недоступное, чего ты не знаешь."
+          },
+          {
+            term: "ответ на молитву",
+            refs: "Пр 3:5-6",
+            thesis: "Через доверие Богу можно жить без переживаний: Он направляет пути.",
+            scripture: "Пр 3:5-6\nНадейся на Господа всем сердцем твоим, и не полагайся на разум твой. Во всех путях твоих познавай Его, и Он направит стези твои."
+          },
+          {
+            term: "победа",
+            refs: "1 Кор 10:13",
+            thesis: "Все свершилось. Бог дает выход и победу в любом искушении.",
+            scripture: "1 Кор 10:13\nВерен Бог, Который не попустит вам быть искушаемыми сверх сил, но при искушении даст и облегчение..."
+          }
+        ]
+      }
+    ];
+
+    const layout = [
+      "essence", "creation", "person",
+      "root", "jesus-answer", "only-way",
+      "world", "effort", "unbeliever",
+      "believer", "assurance", "believer"
+    ];
+
+    const blockById = Object.fromEntries(blocks.map((block) => [block.id, block]));
+    const map = document.getElementById("map");
+    const drawer = document.getElementById("drawer");
+    const drawerTitle = document.getElementById("drawerTitle");
+    const drawerMeta = document.getElementById("drawerMeta");
+    const drawerBody = document.getElementById("drawerBody");
+
+    function render() {
+      map.innerHTML = "";
+      const placed = layout.map((id, index) => {
+        if (index === 11) {
+          return {
+            ...blockById[id],
+            id: "mission",
+            title: "миссия и евангелизация",
+            note: "Распространение Слова Бога до края земли.",
+            rows: [
+              {
+                term: "евангелизация",
+                refs: "Мф 28:18-20",
+                thesis: "Бог дает миссию и цель на всю жизнь - проповедовать Евангелие до края земли. Все люди и места, имеющие к нам отношение, становятся объектом проповедования и миссионерства.",
+                scripture: "Мф 28:18-20\nИ приблизившись Иисус сказал им: дана Мне всякая власть на небе и на земле. Итак идите, научите все народы..."
+              },
+              {
+                term: "личный завет",
+                refs: "",
+                thesis: "Вечный завет - быть в образе Божьем. Завет на эпоху - идите и научите. Личный завет - принять Божью миссию в своей жизни.",
+                scripture: ""
+              },
+              {
+                term: "плоды Духа",
+                refs: "Гал 5:22-23",
+                thesis: "Плоды Духа Святого становятся видимым результатом жизни в Боге.",
+                scripture: "Гал 5:22-23\nПлод же духа: любовь, радость, мир, долготерпение, благость, милосердие, вера, кротость, воздержание."
+              }
+            ]
+          };
+        }
+        return blockById[id];
+      });
+
+      placed.forEach((block) => {
+        const article = document.createElement("article");
+        article.className = "block";
+        article.innerHTML = `
+          <div class="block-header">${escapeHtml(block.title)}</div>
+          <div class="rows">
+            ${block.rows.map((row, rowIndex) => `
+              <div class="row">
+                <div class="cell term">${escapeHtml(row.term)}</div>
+                <div class="cell actions">
+                  <button class="icon-button" type="button" title="Открыть тезисы" aria-label="Открыть тезисы" data-kind="thesis" data-block="${escapeHtml(block.id)}" data-row="${rowIndex}">📖</button>
+                  <button class="icon-button" type="button" title="Открыть местописание" aria-label="Открыть местописание" data-kind="scripture" data-block="${escapeHtml(block.id)}" data-row="${rowIndex}">✍</button>
+                </div>
+                <div class="cell refs">${escapeHtml(row.refs)}</div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="note">${escapeHtml(block.note)}</div>
+        `;
+        map.appendChild(article);
+      });
+
+      map.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-kind]");
+        if (!button) return;
+        const block = placed.find((item) => item.id === button.dataset.block);
+        const row = block.rows[Number(button.dataset.row)];
+        openDrawer(block, row, button.dataset.kind);
+      });
+    }
+
+    function openDrawer(block, row, kind) {
+      document.querySelectorAll(".icon-button.active").forEach((button) => button.classList.remove("active"));
+      const active = document.querySelector(`button[data-kind="${kind}"][data-block="${block.id}"][data-row="${block.rows.indexOf(row)}"]`);
+      if (active) active.classList.add("active");
+
+      const isScripture = kind === "scripture";
+      drawerTitle.textContent = `${block.title}: ${row.term}`;
+      drawerMeta.textContent = isScripture ? "✍ местописание" : "📖 тезисы";
+      drawerBody.className = `drawer-body${isScripture ? " scripture" : ""}`;
+      const text = isScripture ? row.scripture : row.thesis;
+      drawerBody.innerHTML = text ? escapeHtml(text) : '<span class="empty">Здесь пока нет текста.</span>';
+      drawer.classList.add("open");
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      document.querySelectorAll(".icon-button.active").forEach((button) => button.classList.remove("active"));
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeDrawer();
+    });
+
+    render();
+  </script>
+</body>
+</html>
